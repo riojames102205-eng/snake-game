@@ -15,9 +15,17 @@
     <button data-speed="75" class="diff-btn">Hard</button>
   </div>
   <canvas id="canvas" width="400" height="400"></canvas>
+  <div class="dpad">
+    <button class="dpad-btn" data-dir="up" aria-label="Up">▲</button>
+    <div class="dpad-middle">
+      <button class="dpad-btn" data-dir="left" aria-label="Left">◀</button>
+      <button class="dpad-btn" data-dir="down" aria-label="Down">▼</button>
+      <button class="dpad-btn" data-dir="right" aria-label="Right">▶</button>
+    </div>
+  </div>
   <div class="controls">
     <button id="startBtn">▶ Play</button>
-    <p>Use arrow keys or swipe on mobile. Press Space to pause.</p>
+    <p>Use arrow keys, swipe, or the buttons. Press Space to pause.</p>
   </div>
 </div>
 <script src="script.js"></script>

@@ -142,6 +142,16 @@ document.addEventListener('keydown',e=>{
   if (k==='right' && dir.x===0) dir={x:1,y:0};
 });
 
+document.querySelectorAll('.dpad-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const d=btn.dataset.dir;
+    if(d==='up' && dir.y===0) dir={x:0,y:-1};
+    if(d==='down' && dir.y===0) dir={x:0,y:1};
+    if(d==='left' && dir.x===0) dir={x:-1,y:0};
+    if(d==='right' && dir.x===0) dir={x:1,y:0};
+  });
+});
+
 let sx=0,sy=0;
 canvas.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
 canvas.addEventListener('touchend',e=>{
