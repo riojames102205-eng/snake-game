@@ -119,8 +119,16 @@ document.querySelectorAll('.diff-btn').forEach(btn=>{
     btn.classList.add('active');
     speed = parseInt(btn.dataset.speed,10);
     clearInterval(timer);
+    timer = null;
     reset();
     draw();
+    // show Ready overlay
+    ctx.fillStyle='rgba(0,0,0,.45)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='white';
+    ctx.font='bold 22px Poppins, sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('Ready - Press ▶ Play', canvas.width/2, canvas.height/2);
     startBtn.textContent='▶ Play';
   });
 });
