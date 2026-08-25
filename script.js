@@ -162,3 +162,9 @@ startBtn.addEventListener('click', ()=>{
 });
 reset();
 draw();
+ctx.fillStyle='rgba(0,0,0,.45)';
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle='white';
+ctx.font='bold 22px Poppins, sans-serif';
+ctx.textAlign='center';
+ctx.fillText('Ready - Press ▶ Play', canvas.width/2, canvas.height/2);
