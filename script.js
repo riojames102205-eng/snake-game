@@ -118,7 +118,10 @@ document.querySelectorAll('.diff-btn').forEach(btn=>{
     document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
     speed = parseInt(btn.dataset.speed,10);
-    start();
+    clearInterval(timer);
+    reset();
+    draw();
+    startBtn.textContent='▶ Play';
   });
 });
 
