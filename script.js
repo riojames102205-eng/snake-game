@@ -4,7 +4,7 @@ const scoreEl = document.getElementById('score');
 const startBtn = document.getElementById('startBtn');
 const grid = 20;
 const tile = canvas.width / grid;
-let snake, dir, food, score, timer, paused=false;
+let snake, dir, food, score, timer, paused=false, speed=180;
 
 function reset(){
   snake=[{x:10,y:10}];
@@ -21,32 +21,78 @@ function randomFood(){
   return p;
 }
 
+function drawGrid(){
+  ctx.strokeStyle='rgba(255,255,255,.04)';
+  ctx.lineWidth=1;
+  for(let i=0;i<=grid;i++){
+    ctx.beginPath(); ctx.moveTo(i*tile,0); ctx.lineTo(i*tile,canvas.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i*tile); ctx.lineTo(canvas.width,i*tile); ctx.stroke();
+  }
+}
+
 function draw(){
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  // food
-  ctx.fillStyle='#7c3aed';
-  ctx.beginPath();
-  ctx.arc(food.x*tile+tile/2, food.y*tile+tile/2, tile/2-2, 0, Math.PI*2);
-  ctx.fill();
+  drawGrid();
+  // food as apple
+  const fx = food.x*tile+tile/2, fy = food.y*tile+tile/2;
+  ctx.fillStyle='#ef4444';
+  ctx.beginPath(); ctx.arc(fx, fy+2, tile/2-4, 0, Math.PI*2); ctx.fill();
+  // stem
+  ctx.fillStyle='#22c55e'; ctx.fillRect(fx-2,fy-tile/2+6,4,4);
+  ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(fx-4,fy-2,3,0,Math.PI*2); ctx.fill();
+
   // snake
   snake.forEach((seg,i)=>{
-    ctx.fillStyle = i===0 ? '#2563eb' : '#93c5fd';
-    ctx.fillRect(seg.x*tile+1, seg.y*tile+1, tile-2, tile-2);
+    const x=seg.x*tile, y=seg.y*tile;
+    if(i===0){
+      // head
+      ctx.fillStyle='#22c55e';
+      ctx.beginPath();
+      ctx.roundRect(x+1,y+1,tile-2,tile-2,6);
+      ctx.fill();
+      // eyes
+      ctx.fillStyle='white';
+      const eyeOffset = 5;
+      // eye positions based on direction
+      let ex1, ey1, ex2, ey2;
+      if(dir.x===1){ ex1=x+tile-7; ey1=y+6; ex2=x+tile-7; ey2=y+tile-7; }
+      else if(dir.x===-1){ ex1=x+6; ey1=y+6; ex2=x+6; ey2=y+tile-7; }
+      else if(dir.y===-1){ ex1=x+6; ey1=y+6; ex2=x+tile-7; ey2=y+6; }
+      else { ex1=x+6; ey1=y+tile-7; ex2=x+tile-7; ey2=y+tile-7; }
+      ctx.beginPath(); ctx.arc(ex1,ey1,2.5,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex2,ey2,2.5,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='black';
+      ctx.beginPath(); ctx.arc(ex1,ey1,1,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex2,ey2,1,0,Math.PI*2); ctx.fill();
+    } else {
+      // body
+      const isTail = i===snake.length-1;
+      ctx.fillStyle = isTail ? '#16a34a' : '#4ade80';
+      ctx.beginPath();
+      ctx.roundRect(x+2,y+2,tile-4,tile-4, isTail?8:5);
+      ctx.fill();
+      // belly highlight
+      ctx.fillStyle='rgba(255,255,255,.25)';
+      ctx.beginPath();
+      ctx.roundRect(x+5,y+5,tile-10,4,2);
+      ctx.fill();
+    }
   });
 }
 
 function step(){
   if (paused) return;
   const head={x:snake[0].x+dir.x, y:snake[0].y+dir.y};
-  // wall collision -> game over
   if (head.x<0||head.x>=grid||head.y<0||head.y>=grid||snake.some(s=>s.x===head.x&&s.y===head.y)){
     clearInterval(timer);
-    ctx.fillStyle='rgba(0,0,0,.55)';
+    ctx.fillStyle='rgba(0,0,0,.6)';
     ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.fillStyle='white';
-    ctx.font='bold 28px Poppins, sans-serif';
+    ctx.font='bold 32px Poppins, sans-serif';
     ctx.textAlign='center';
-    ctx.fillText('Game Over', canvas.width/2, canvas.height/2);
+    ctx.fillText('Game Over', canvas.width/2, canvas.height/2-10);
+    ctx.font='16px Poppins, sans-serif';
+    ctx.fillText(`Score: ${score} - Press Start`, canvas.width/2, canvas.height/2+22);
     return;
   }
   snake.unshift(head);
@@ -64,8 +110,17 @@ function start(){
   reset();
   draw();
   clearInterval(timer);
-  timer=setInterval(step, 110);
+  timer=setInterval(step, speed);
 }
+
+document.querySelectorAll('.diff-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    speed = parseInt(btn.dataset.speed,10);
+    start();
+  });
+});
 
 document.addEventListener('keydown',e=>{
   if (e.key===' ') { paused=!paused; e.preventDefault(); return; }
@@ -76,7 +131,6 @@ document.addEventListener('keydown',e=>{
   if (k==='right' && dir.x===0) dir={x:1,y:0};
 });
 
-// swipe for mobile
 let sx=0,sy=0;
 canvas.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
 canvas.addEventListener('touchend',e=>{
@@ -91,5 +145,9 @@ canvas.addEventListener('touchend',e=>{
   }
 },{passive:true});
 
-startBtn.addEventListener('click', start);
-start();
+startBtn.addEventListener('click', ()=>{
+  start();
+  startBtn.textContent='Restart';
+});
+reset();
+draw();
