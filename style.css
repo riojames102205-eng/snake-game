@@ -1,0 +1,10 @@
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',system-ui,sans-serif}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f1f5f9;padding:20px}
+.wrap{text-align:center}
+h1{font-size:28px;color:#2563eb;margin-bottom:12px}
+h1 span{background:linear-gradient(135deg,#2563eb,#7c3aed);color:white;padding:4px 12px;border-radius:20px;font-size:18px;vertical-align:middle;margin-left:8px}
+canvas{background:white;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.12);max-width:90vw;height:auto;display:block;margin:0 auto}
+.controls{margin-top:16px}
+#startBtn{padding:12px 24px;border:none;border-radius:50px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:white;font-weight:600;cursor:pointer}
+#startBtn:active{transform:scale(.96)}
+.controls p{margin-top:10px;color:#64748b;font-size:13px}
